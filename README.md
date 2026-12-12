@@ -25,3 +25,10 @@ This is a static site. A compatible static host can deploy the repository root w
 - Configure Supabase Auth site URL and redirect URLs before enabling public signups.
 - Automated email reminders, notification scheduling, payment processing, GPay QR/manual verification, warranty management, bill reminders, website monitoring and digital download delivery are not yet implemented.
 - Free provider tiers have quotas, may pause or change, and are not a guarantee of production uptime.
+
+## Expiry reminders — Phase 1 update
+- Database triggers queue 30-day, 7-day and 1-day reminders for licence and document expiry dates.
+- A PostgreSQL cron job checks the queue every 15 minutes and writes due items to the recipient's in-app notification log.
+- The dashboard includes a notification centre.
+- These are in-app notifications only. Email, SMS and push delivery are not configured.
+- Apply the SQL migration in `supabase/migrations/20261212000000_nexora_expiry_notifications_v1.sql` to a fresh environment; the current linked Supabase project has already had the migration applied.
