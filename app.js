@@ -1,10 +1,27 @@
 const SUPABASE_URL="https://tvsvuufkyeaoudthapbz.supabase.co";
 const KEY="sb_publishable_JYxwviK0JQKcMZ-8mSqJLQ_4bDblQbg";
 const db=window.supabase.createClient(SUPABASE_URL,KEY);let user=null,orgId=null,orgRole="member",memberships=[],tab="licenses",signup=false,sellerMode=false,records={licenses:[],documents:[],warranties:[],bills:[],monitors:[],products:[],orders:[],publicProducts:[],storePurchases:[]};
-const $=id=>document.getElementById(id);const THEME_KEY="nexora-theme-v1";
-function applyTheme(theme){const allowed=["violet","gold","ocean","emerald","pearl"];const value=allowed.includes(theme)?theme:"violet";document.documentElement.dataset.theme=value;const picker=document.getElementById("themePicker");if(picker&&picker.value!==value)picker.value=value;try{localStorage.setItem(THEME_KEY,value)}catch{}}
-try{applyTheme(localStorage.getItem(THEME_KEY)||"violet")}catch{applyTheme("violet")}
+const $=id=>document.getElementById(id);
+const THEME_KEY="nexora-theme-v2";
+const THEME_PALETTES={
+ violet:{bg:"#090d19",panel:"#111a2d",panel2:"#18243a",line:"#2c3b58",ink:"#f5f7ff",muted:"#a8b3ca",accent:"#9b75f5",accent2:"#5f9eea",pink:"#c6a5ff",mint:"#83dfcf",red:"#ff929f"},
+ gold:{bg:"#100f0c",panel:"#1d1a14",panel2:"#292319",line:"#51432c",ink:"#fff8e9",muted:"#c6b99f",accent:"#c99a45",accent2:"#e8c77e",pink:"#e5bd73",mint:"#d7c18d",red:"#e78b83"},
+ ocean:{bg:"#07141e",panel:"#0e2230",panel2:"#143246",line:"#28536a",ink:"#effaff",muted:"#a0bdcc",accent:"#27a9d2",accent2:"#6489ef",pink:"#73d5ee",mint:"#70e0c4",red:"#ff9caa"},
+ emerald:{bg:"#081711",panel:"#11271e",panel2:"#19392b",line:"#2b5a43",ink:"#effbf4",muted:"#a7c4b0",accent:"#36a875",accent2:"#9bcf6a",pink:"#80d6a5",mint:"#8ce8bd",red:"#ff9c9c"},
+ pearl:{bg:"#f2f4fa",panel:"#ffffff",panel2:"#f7f8fc",line:"#dce1ed",ink:"#1b2335",muted:"#66718a",accent:"#7754d8",accent2:"#4b83d9",pink:"#7954d8",mint:"#188b79",red:"#c34454"}
+};
+function applyTheme(theme){
+ const value=Object.hasOwn(THEME_PALETTES,theme)?theme:"violet",p=THEME_PALETTES[value],root=document.documentElement;
+ root.dataset.theme=value;root.style.colorScheme=value==="pearl"?"light":"dark";
+ for(const [key,val] of Object.entries(p))root.style.setProperty("--"+key,val);
+ const picker=document.getElementById("themePicker");if(picker&&picker.value!==value)picker.value=value;
+ try{localStorage.setItem(THEME_KEY,value);localStorage.setItem("nexora-theme-v1",value)}catch{}
+}
+let savedTheme="violet";try{savedTheme=localStorage.getItem(THEME_KEY)||localStorage.getItem("nexora-theme-v1")||"violet"}catch{}
+applyTheme(savedTheme);
 document.addEventListener("change",e=>{if(e.target?.id==="themePicker")applyTheme(e.target.value)});
+document.addEventListener("input",e=>{if(e.target?.id==="themePicker")applyTheme(e.target.value)});
+
 function msg(id,t,err=false){const e=$(id);e.textContent=t;e.classList.remove("hidden","error");if(err)e.classList.add("error")}function dateText(d){return d?new Date(d+"T00:00:00").toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"No date set"}function days(d){if(!d)return 9999;const n=new Date();n.setHours(0,0,0,0);return Math.ceil((new Date(d+"T00:00:00")-n)/86400000)}function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 window.nexoraForgotPassword=async function(){const email=$("email").value.trim();if(!email){msg("authMsg","Enter your email address first, then choose Forgot password.",true);$("email").focus();return}const button=$("forgotPassword");button.disabled=true;try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;msg("authMsg","If an account exists for this email, Supabase will send a password-reset link. Check your inbox and spam folder.");}catch(x){msg("authMsg",x.message||"Could not request a password reset.",true)}finally{button.disabled=false}};
 $("forgotPassword").addEventListener("click",e=>{e.preventDefault();window.nexoraForgotPassword()});
