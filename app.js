@@ -48,6 +48,11 @@ function renderSellerPurchasePanel(){
   const sellerRequests = records.storePurchases.filter(p => sellerOrgIds.includes(p.seller_organization_id));
   const buyerRequests = records.storePurchases.filter(p => p.buyer_user_id === user.id);
   const pendingCount = sellerRequests.filter(p => p.payment_status === "pending").length;
+  const verifiedRequests = sellerRequests.filter(p => p.payment_status === "verified");
+  const rejectedCount = sellerRequests.filter(p => p.payment_status === "rejected").length;
+  const recordedValue = verifiedRequests.reduce((sum,p) => sum + Number(p.amount||0),0);
+  const recordedCurrency = verifiedRequests[0]?.currency_code || "INR";
+  const recordedValueText = new Intl.NumberFormat("en-IN",{style:"currency",currency:recordedCurrency}).format(recordedValue);
   const sellerHtml = sellerRequests.map(p => {
     const product = records.products.find(x => x.id === p.product_id) || records.publicProducts.find(x => x.id === p.product_id);
     const membership = memberships.find(m => m.organization_id === p.seller_organization_id);
@@ -58,9 +63,13 @@ function renderSellerPurchasePanel(){
   const buyerHtml = buyerRequests.map(p => {
     const product = records.publicProducts.find(x => x.id === p.product_id);
     const canDownload = p.payment_status === "verified" && Boolean(product?.file_path);
-    return '<div class="item"><div><strong>'+esc(product?.title||"Purchased product")+'</strong><small>'+esc(p.payment_status)+' · '+new Date(p.created_at).toLocaleString()+'</small></div>'+(canDownload?'<button type="button" class="primary" data-buyer-download="'+esc(p.id)+'">Download purchase</button>': '<span class="notice">'+(p.payment_status==="pending"?"Awaiting seller approval":p.payment_status==="rejected"?"Purchase rejected":"Download unavailable")+'</span>')+'</div>';
+    const amount = new Intl.NumberFormat("en-IN",{style:"currency",currency:p.currency_code||"INR"}).format(Number(p.amount||0));
+    const statusLabel = p.payment_status === "verified" ? "Approved" : p.payment_status === "pending" ? "Awaiting seller approval" : p.payment_status === "rejected" ? "Rejected" : p.payment_status;
+    const verifiedText = p.verified_at ? " · Approved "+new Date(p.verified_at).toLocaleString() : "";
+    return '<div class="item"><div><strong>'+esc(product?.title||"Purchased product")+'</strong><small>'+esc(amount)+' · '+esc(statusLabel)+' · Requested '+new Date(p.created_at).toLocaleString()+verifiedText+'</small></div>'+(canDownload?'<button type="button" class="primary" data-buyer-download="'+esc(p.id)+'">Download purchase</button>': '<span class="notice">'+(p.payment_status==="pending"?"Awaiting seller approval":p.payment_status==="rejected"?"Purchase rejected":"Download unavailable")+'</span>')+'</div>';
   }).join("");
-  panel.innerHTML = '<div class="head"><div><div class="eyebrow">MARKETPLACE MANAGEMENT</div><h2>Seller purchase requests</h2><small class="muted">'+sellerRequests.length+' total · '+pendingCount+' awaiting review</small></div><button type="button" class="secondary" id="refreshPurchaseRequests">Refresh requests</button></div>'+(sellerHtml||'<div class="notice">No purchase requests are currently visible to this seller workspace.</div>')+'<div class="head" style="margin-top:20px"><h2>My purchases</h2></div>'+(buyerHtml||'<div class="notice">No purchases from this account.</div>');
+  const sellerStats = '<div class="grid" style="margin:14px 0 20px"><div class="card"><div class="small">Purchase requests</div><div class="stat">'+sellerRequests.length+'</div><div class="small">All statuses</div></div><div class="card"><div class="small">Awaiting review</div><div class="stat">'+pendingCount+'</div><div class="small">Needs your action</div></div><div class="card"><div class="small">Approved orders</div><div class="stat">'+verifiedRequests.length+'</div><div class="small">Seller verified</div></div><div class="card"><div class="small">Rejected requests</div><div class="stat">'+rejectedCount+'</div><div class="small">Not approved</div></div></div><div class="notice" style="margin-bottom:16px">Recorded approved order value: '+esc(recordedValueText)+'. This is a record of manually verified orders, not money collected or seller earnings.</div>';
+  panel.innerHTML = '<div class="head"><div><div class="eyebrow">MARKETPLACE MANAGEMENT</div><h2>Seller purchase requests</h2><small class="muted">'+sellerRequests.length+' total · '+pendingCount+' awaiting review</small></div><button type="button" class="secondary" id="refreshPurchaseRequests">Refresh requests</button></div>'+sellerStats+(sellerHtml||'<div class="notice">No purchase requests are currently visible to this seller workspace.</div>')+'<div class="head" style="margin-top:20px"><h2>My purchases</h2></div>'+(buyerHtml||'<div class="notice">No purchases from this account.</div>');
   panel.onclick = async event => {
     const refresh = event.target.closest("#refreshPurchaseRequests");
     if(refresh){ refresh.disabled=true; try{ await loadRecords(); }catch(error){ msg("appMsg",error.message||"Could not refresh purchase requests.",true); } finally{ refresh.disabled=false; } return; }
