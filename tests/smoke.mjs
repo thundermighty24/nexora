@@ -18,7 +18,7 @@ const checks = [
   ["signup rules acceptance", /acceptRules/.test(html) && /nexora_rules_accepted_at/.test(app)],
   ["service-specific friendly sign-in", /id="authSubtitle"/.test(html) && /NEXORA_SERVICES/.test(app) && /service-auth-card/.test(css)],
   ["return to public Main Hub", /id="backToHub"/.test(html) && /backToHub/.test(app)],
-  ["hide unrelated marketplace on service entry", /publicStorefront\").classList.add\("hidden"\)/.test(app)],
+  ["hide unrelated marketplace on service entry", app.includes('$("publicStorefront").classList.add("hidden")')],
   ["public storefront container", /id="publicStorefront"/.test(html)],
   ["public catalogue loader", /get_public_store_products/.test(app)],
   ["buyer purchase action", /data-purchase/.test(app)],
