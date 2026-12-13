@@ -57,9 +57,38 @@ async function loadPublicStorefront(){
 function msg(id,t,err=false){const e=$(id);e.textContent=t;e.classList.remove("hidden","error");if(err)e.classList.add("error")}function dateText(d){return d?new Date(d+"T00:00:00").toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"No date set"}function days(d){if(!d)return 9999;const n=new Date();n.setHours(0,0,0,0);return Math.ceil((new Date(d+"T00:00:00")-n)/86400000)}function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 window.nexoraForgotPassword=async function(){const email=$("email").value.trim();if(!email){msg("authMsg","Enter your email address first, then choose Forgot password.",true);$("email").focus();return}const button=$("forgotPassword");button.disabled=true;try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;msg("authMsg","If an account exists for this email, Supabase will send a password-reset link. Check your inbox and spam folder.");}catch(x){msg("authMsg",x.message||"Could not request a password reset.",true)}finally{button.disabled=false}};
 $("forgotPassword").addEventListener("click",e=>{e.preventDefault();window.nexoraForgotPassword()});
-document.querySelectorAll("[data-hub-service]").forEach(button=>button.addEventListener("click",()=>{const names={licenses:"License Management",documents:"Expiry Document Management",warranties:"Warranty Management",bills:"Recurring Bill Management",monitors:"Website Monitoring",store:"Digital Marketplace"};window.nexoraSelectedService=button.dataset.hubService;const label=names[window.nexoraSelectedService]||"NEXORA";$("authTitle").textContent="Continue to "+label;$("authCard").scrollIntoView({behavior:"smooth",block:"center"});$("email").focus();$("authMsg").classList.add("hidden")}));
+const NEXORA_SERVICES={licenses:{name:"License Management",icon:"🔑",description:"Keep software licences, vendors and renewal dates organised in one place.",action:"Continue to License Management"},documents:{name:"Expiry Document Management",icon:"📄",description:"Track important documents, expiry dates and renewal details with confidence.",action:"Continue to Expiry Document Management"},warranties:{name:"Warranty Management",icon:"🛡️",description:"Keep product purchases, warranty periods and claim details organised.",action:"Continue to Warranty Management"},bills:{name:"Recurring Bill Management",icon:"🔁",description:"Organise recurring bills, payment schedules and upcoming due dates.",action:"Continue to Recurring Bill Management"},monitors:{name:"Website Monitoring",icon:"🌐",description:"Manage the public website pages you want to keep an eye on.",action:"Continue to Website Monitoring"},store:{name:"Digital Marketplace",icon:"🛍️",description:"Explore digital products and access your buyer or seller workspace. Purchases are currently test-only.",action:"Continue to Digital Marketplace"}};
+function setServiceAccess(service){
+ const item=NEXORA_SERVICES[service];if(!item)return;
+ window.nexoraSelectedService=service;signup=false;
+ $("nexoraPublicHub").classList.add("hidden");$("publicStorefront").classList.add("hidden");
+ $("auth").classList.add("service-access-mode");$("authCard").classList.add("service-auth-card");
+ $("backToHub").classList.remove("hidden");$("authServiceIcon").textContent=item.icon;
+ $("authBrandCaption").textContent="SERVICE ACCESS";$("authModePill").textContent="SECURE SIGN IN";
+ $("authEyebrow").textContent="YOUR SELECTED SERVICE";
+ $("authTitle").textContent=item.name;
+ $("authSubtitle").textContent=item.description+" Sign in or create your free NEXORA account to continue.";
+ $("authBenefit").innerHTML="<span>✓</span> "+item.action+" · One NEXORA email and password";
+ $("authSubmit").textContent="Sign in & continue";
+ $("toggleAuth").textContent="Create account";
+ $("signupRules").classList.add("hidden");$("rulesAcceptWrap").classList.add("hidden");$("acceptRules").required=false;
+ $("authMsg").classList.add("hidden");$("authForm").classList.remove("hidden");$("toggleAuth").classList.remove("hidden");$("forgotPassword").classList.remove("hidden");
+ $("authCard").scrollIntoView({behavior:"smooth",block:"start"});$("email").focus();
+}
+document.querySelectorAll("[data-hub-service]").forEach(button=>button.addEventListener("click",()=>setServiceAccess(button.dataset.hubService)));
+$("backToHub").addEventListener("click",()=>{
+ window.nexoraSelectedService=null;signup=false;$("auth").classList.remove("service-access-mode");$("authCard").classList.remove("service-auth-card");
+ $("nexoraPublicHub").classList.remove("hidden");$("publicStorefront").classList.remove("hidden");$("backToHub").classList.add("hidden");
+ $("authBrandCaption").textContent="YOUR DIGITAL WORKSPACE";$("authModePill").textContent="SECURE ACCOUNT";
+ $("authServiceIcon").textContent="✦";$("authEyebrow").textContent="NEXORA ACCOUNT";$("authTitle").textContent="Welcome back.";
+ $("authSubtitle").textContent="Sign in with your NEXORA account to continue to your workspace.";
+ $("authBenefit").innerHTML="<span>✓</span> One NEXORA email and password for all six services";
+ $("authSubmit").textContent="Sign in";$("toggleAuth").textContent="Create account";
+ $("signupRules").classList.add("hidden");$("rulesAcceptWrap").classList.add("hidden");$("acceptRules").required=false;$("authMsg").classList.add("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+});
 
-window.nexoraToggleAuth=function(){signup=!signup;$("authTitle").textContent=signup?"Create your NEXORA account.":"Welcome back."; $("authSubmit").textContent=signup?"Create account":"Sign in";$("toggleAuth").textContent=signup?"I already have an account":"Create account";$("password").autocomplete=signup?"new-password":"current-password";$("signupRules").classList.toggle("hidden",!signup);$("rulesAcceptWrap").classList.toggle("hidden",!signup);$("acceptRules").required=signup;$("authMsg").classList.add("hidden")};
+window.nexoraToggleAuth=function(){signup=!signup;const selected=NEXORA_SERVICES[window.nexoraSelectedService];$("authTitle").textContent=signup?(selected?"Create your account for "+selected.name:"Create your NEXORA account."):(selected?selected.name:"Welcome back.");$("authSubmit").textContent=signup?"Create NEXORA account":(selected?"Sign in & continue":"Sign in");$("toggleAuth").textContent=signup?"I already have an account":"Create account";$("password").autocomplete=signup?"new-password":"current-password";$("signupRules").classList.toggle("hidden",!signup);$("rulesAcceptWrap").classList.toggle("hidden",!signup);$("acceptRules").required=signup;$("authMsg").classList.add("hidden")};
 $("toggleAuth").addEventListener("click",e=>{e.preventDefault();window.nexoraToggleAuth()});
 $("authForm").onsubmit=async e=>{e.preventDefault();const email=$("email").value.trim(),password=$("password").value;$("authSubmit").disabled=true;try{if(signup&&!$("acceptRules").checked)throw new Error("Please read and accept the NEXORA beta rules before creating your account.");const r=signup?await db.auth.signUp({email,password,options:{data:{nexora_rules_version:"beta-2026-12",nexora_rules_accepted_at:new Date().toISOString()}}}):await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;if(signup&&!r.data.session)msg("authMsg","Account created. Check your email to confirm, then sign in.");}catch(x){msg("authMsg",x.message||"Authentication failed.",true)}finally{$("authSubmit").disabled=false}};
 $("logout").onclick=()=>db.auth.signOut();
