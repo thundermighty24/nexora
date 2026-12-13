@@ -57,12 +57,34 @@ function renderSellerPurchasePanel(){
   }).join("");
   const buyerHtml = buyerRequests.map(p => {
     const product = records.publicProducts.find(x => x.id === p.product_id);
-    return '<div class="item"><div><strong>'+esc(product?.title||"Purchased product")+'</strong><small>'+esc(p.payment_status)+' · '+new Date(p.created_at).toLocaleString()+'</small></div></div>';
+    const canDownload = p.payment_status === "verified" && Boolean(product?.file_path);
+    return '<div class="item"><div><strong>'+esc(product?.title||"Purchased product")+'</strong><small>'+esc(p.payment_status)+' · '+new Date(p.created_at).toLocaleString()+'</small></div>'+(canDownload?'<button type="button" class="primary" data-buyer-download="'+esc(p.id)+'">Download purchase</button>': '<span class="notice">'+(p.payment_status==="pending"?"Awaiting seller approval":p.payment_status==="rejected"?"Purchase rejected":"Download unavailable")+'</span>')+'</div>';
   }).join("");
   panel.innerHTML = '<div class="head"><div><div class="eyebrow">MARKETPLACE MANAGEMENT</div><h2>Seller purchase requests</h2><small class="muted">'+sellerRequests.length+' total · '+pendingCount+' awaiting review</small></div><button type="button" class="secondary" id="refreshPurchaseRequests">Refresh requests</button></div>'+(sellerHtml||'<div class="notice">No purchase requests are currently visible to this seller workspace.</div>')+'<div class="head" style="margin-top:20px"><h2>My purchases</h2></div>'+(buyerHtml||'<div class="notice">No purchases from this account.</div>');
   panel.onclick = async event => {
     const refresh = event.target.closest("#refreshPurchaseRequests");
     if(refresh){ refresh.disabled=true; try{ await loadRecords(); }catch(error){ msg("appMsg",error.message||"Could not refresh purchase requests.",true); } finally{ refresh.disabled=false; } return; }
+    const buyerDownload = event.target.closest("[data-buyer-download]");
+    if(buyerDownload){
+      const purchase = records.storePurchases.find(p => p.id === buyerDownload.dataset.buyerDownload && p.buyer_user_id === user.id);
+      if(!purchase || purchase.payment_status !== "verified"){ msg("appMsg","This purchase is not approved for download.",true); return; }
+      const product = records.publicProducts.find(x => x.id === purchase.product_id);
+      if(!product?.file_path){ msg("appMsg","The seller has not attached a downloadable file.",true); return; }
+      buyerDownload.disabled=true;
+      const {data,error} = await db.storage.from("nexora-downloads").download(product.file_path);
+      buyerDownload.disabled=false;
+      if(error){ msg("appMsg",error.message||"Secure download failed. Please try again.",true); return; }
+      const url=URL.createObjectURL(data);
+      const anchor=document.createElement("a");
+      anchor.href=url;
+      anchor.download=(product.title||"nexora-product").replace(/[^a-z0-9._-]+/gi,"-");
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      msg("appMsg","Your approved purchase download has started.");
+      return;
+    }
     const approve = event.target.closest("[data-seller-approve]");
     const reject = event.target.closest("[data-seller-reject]");
     const action = approve || reject;
