@@ -1,34 +1,65 @@
-# NEXORA
+# NEXORA — Digital Marketplace (beta)
 
-Independent private repository for NEXORA. This project is separate from Followbulk and Diff Checker.
+NEXORA is a static website backed by Supabase Auth, PostgreSQL, Row Level Security and private object storage. The current build combines the original workspace tools with a digital marketplace for independent sellers and buyers.
 
-## Phase 1 — Foundation
-- Responsive web interface
-- Supabase email/password authentication
-- LicenseVault: create, list and delete licence records
-- ExpiryPing: create, list and delete important document records
-- Workspace-scoped data queries using Supabase Row Level Security
-- Dashboard counts and 30-day upcoming deadline count
+## Current website
 
-## Stack
-- Static HTML, CSS and JavaScript
-- Supabase Auth + PostgreSQL
-- Supabase JavaScript v2 CDN
+- Public product catalogue for published products.
+- Email/password sign-in and account creation.
+- Separate buyer and seller marketplace views.
+- Seller applications and owner review.
+- Seller product listings and private digital-file uploads.
+- Test purchase requests and seller test approvals.
+- Private downloads gated by approved purchase status.
+- Owner-only marketplace finance overview and settings.
+- Workspace records for licences, documents, warranties, bills, website monitors and in-app notifications.
+- Theme selection and responsive layout.
 
-## Deploy
-This is a static site. A compatible static host can deploy the repository root with no build command and `/` as the output directory. GitHub Pages is intentionally not used for a commercial SaaS product.
+## Marketplace test-mode rules
+
+- Purchase requests are explicitly created with `payment_method = 'test_mode'`.
+- Test approvals are not real payment confirmations.
+- Existing manual test records remain excluded from the financial ledger.
+- No payment gateway is connected.
+- Live payments are disabled in the database and constrained to remain disabled.
+- No seller payout execution is implemented.
+- Proposed business settings are 10% commission, weekly payout cadence and a 7-day dispute hold. These are planning settings, not real settlement promises.
+- Do not accept real money or promise seller payouts through this beta.
+
+## Deployment and validation
+
+- Static host: GitHub Pages.
+- No build step is required.
+- The GitHub Actions deployment workflow runs `node --check app.js` and `node tests/smoke.mjs` before publishing.
+- Public website: https://thundermighty24.github.io/nexora/
 
 ## Security and beta limitations
-- Browser code contains only the Supabase publishable key, never a service-role key.
-- Database policies must remain enabled and be reviewed before production.
-- Do not enter passwords, payment-card data or plaintext licence keys.
-- Configure Supabase Auth site URL and redirect URLs before enabling public signups.
-- Automated email reminders, notification scheduling, payment processing, GPay QR/manual verification, warranty management, bill reminders, website monitoring and digital download delivery are not yet implemented.
-- Free provider tiers have quotas, may pause or change, and are not a guarantee of production uptime.
 
-## Expiry reminders — Phase 1 update
-- Database triggers queue 30-day, 7-day and 1-day reminders for licence and document expiry dates.
-- A PostgreSQL cron job checks the queue every 15 minutes and writes due items to the recipient's in-app notification log.
-- The dashboard includes a notification centre.
-- These are in-app notifications only. Email, SMS and push delivery are not configured.
-- Apply the SQL migration in `supabase/migrations/20261212000000_nexora_expiry_notifications_v1.sql` to a fresh environment; the current linked Supabase project has already had the migration applied.
+- Browser code uses only the Supabase publishable key. Never place a service-role key or provider secret in frontend code.
+- Product files are stored in the private `nexora-downloads` bucket (50 MB maximum; PDF, ZIP, DOCX, XLSX, PPTX, TXT, CSV, PNG and JPEG).
+- RLS protects workspace, purchase and owner finance data. Privileged owner RPCs verify platform-admin status.
+- Seller review updates are restricted by database triggers; financial snapshot fields cannot be edited by buyer or seller clients.
+- Supabase leaked-password protection is currently reported as disabled and must be addressed before public launch.
+- Review all security advisories and access policies before opening public signups.
+- Configure and verify Supabase Auth site URL, redirect URLs, email delivery and abuse protections before public signups.
+- Do not store passwords, payment card details, Aadhaar/PAN scans, UPI PINs or highly sensitive identity data in NEXORA.
+- GitHub repository visibility is currently public; source code is publicly viewable. Keep all secrets out of the repository.
+- Legal, tax, consumer-protection, privacy and payment-provider readiness must be reviewed before real commercial marketplace operations.
+
+## Not yet implemented / not yet verified
+
+- Real payment-provider checkout, webhooks, refunds and automated payouts.
+- Seller KYC and provider-linked settlement onboarding.
+- End-to-end browser tests using real buyer/seller accounts.
+- Production email/SMS/push notifications.
+- Automated website monitoring service.
+- Independent security penetration test and live-site browser QA.
+
+## Local checks
+
+Run:
+
+```sh
+node --check app.js
+node tests/smoke.mjs
+```
