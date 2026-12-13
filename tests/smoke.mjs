@@ -6,7 +6,11 @@ const app = readFileSync("app.js", "utf8");
 const css = readFileSync("styles.css", "utf8");
 
 const checks = [
-  ["marketplace page title", /<title>NEXORA — Digital Marketplace<\/title>/.test(html)],
+  ["NEXORA Main Hub page title", /<title>NEXORA — Your Digital Workspace<\/title>/.test(html)],
+  ["public Main Hub", /id="nexoraPublicHub"/.test(html)],
+  ["six service entry cards", (html.match(/data-hub-service=/g) || []).length === 6],
+  ["public tutorials and rules", /hub-learning/.test(html) && /hub-rules/.test(html)],
+  ["signup rules acceptance", /acceptRules/.test(html) && /nexora_rules_accepted_at/.test(app)],
   ["public storefront container", /id="publicStorefront"/.test(html)],
   ["public catalogue loader", /get_public_store_products/.test(app)],
   ["buyer purchase action", /data-purchase/.test(app)],
