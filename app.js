@@ -14,12 +14,12 @@ function applyTheme(theme){
  const value=Object.hasOwn(THEME_PALETTES,theme)?theme:"violet",p=THEME_PALETTES[value],root=document.documentElement;
  root.dataset.theme=value;root.style.colorScheme=value==="pearl"?"light":"dark";
  for(const [key,val] of Object.entries(p))root.style.setProperty("--"+key,val);
- const picker=document.getElementById("themePicker");if(picker&&picker.value!==value)picker.value=value;
+ for(const id of ["themePicker","publicThemePicker"]){const picker=document.getElementById(id);if(picker&&picker.value!==value)picker.value=value;}
  try{localStorage.setItem(THEME_KEY,value);localStorage.setItem("nexora-theme-v1",value)}catch{}
 }
 let savedTheme="violet";try{savedTheme=localStorage.getItem(THEME_KEY)||localStorage.getItem("nexora-theme-v1")||"violet"}catch{}
 applyTheme(savedTheme);
-document.addEventListener("change",e=>{if(e.target?.id==="themePicker")applyTheme(e.target.value)});
+document.addEventListener("change",e=>{if(["themePicker","publicThemePicker"].includes(e.target?.id))applyTheme(e.target.value)});
 document.addEventListener("click",e=>{
  const buy=e.target.closest("[data-public-buy]");if(!buy)return;
  const email=document.getElementById("email");if(email)email.focus();
@@ -27,8 +27,21 @@ document.addEventListener("click",e=>{
  document.getElementById("authTitle")?.scrollIntoView({behavior:"smooth",block:"center"});
 });
 
-document.addEventListener("input",e=>{if(e.target?.id==="themePicker")applyTheme(e.target.value)});
+document.addEventListener("input",e=>{if(["themePicker","publicThemePicker"].includes(e.target?.id))applyTheme(e.target.value)});
 
+
+
+function initPublicHubSearch(){
+ const input=document.getElementById("hubSearch");if(!input)return;
+ const targets=[...document.querySelectorAll(".hub-service,.hub-guide-list article,.hub-panel")];
+ input.addEventListener("input",()=>{
+  const q=input.value.trim().toLowerCase();
+  targets.forEach(el=>{const match=!q||el.textContent.toLowerCase().includes(q);el.classList.toggle("hub-search-hidden",!match)});
+  const visibleGuides=[...document.querySelectorAll(".hub-guide-list article")].filter(el=>!el.classList.contains("hub-search-hidden")).length;
+  const count=document.querySelector(".hub-guide-count");if(count)count.textContent=q?visibleGuides+" matching guides":"7 guides";
+ });
+}
+document.addEventListener("DOMContentLoaded",initPublicHubSearch);
 
 async function loadPublicStorefront(){
  const host=document.getElementById("publicStoreProducts");if(!host)return;
