@@ -281,3 +281,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .overview-shortcut-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .overview-shortcut-list button{font-size:12px}
 @media(max-width:700px){.overview-columns{grid-template-columns:1fr}.overview-heading{align-items:flex-start;flex-direction:column}.overview-panel{padding:15px!important}.overview-shortcut-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.overview-shortcut-list button{min-height:42px}}
+
+/* Hybrid marketplace pricing controls */
+.pricing-admin{margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.pricing-admin h3{margin:6px 0 8px}
+.pricing-admin>p{font-size:13px;line-height:1.6}
+.pricing-product-list{display:grid;gap:10px;margin-top:12px}
+.pricing-product-row{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(3,minmax(115px,1fr));gap:10px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.pricing-product-info{display:grid;align-content:start;gap:5px;min-width:0}
+.pricing-product-info strong{overflow-wrap:anywhere}
+.pricing-product-info small{color:var(--muted);font-size:11px}
+.pricing-product-row label{display:grid;gap:5px;font-size:11px;color:var(--muted)}
+.pricing-product-row input,.pricing-product-row select{min-width:0;width:100%}
+.pricing-product-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px}
+@media(max-width:760px){.pricing-product-row{grid-template-columns:repeat(2,minmax(0,1fr))}.pricing-product-info,.pricing-product-actions{grid-column:1/-1}}
+@media(max-width:420px){.pricing-product-row{grid-template-columns:1fr}}
