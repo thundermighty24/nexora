@@ -9,6 +9,8 @@ const checks = [
   ["NEXORA Main Hub page title", /<title>NEXORA — Your Digital Workspace<\/title>/.test(html)],
   ["public Main Hub", /id="nexoraPublicHub"/.test(html)],
   ["six service entry cards", (html.match(/data-hub-service=/g) || []).length === 6],
+  ["workspace has clear service descriptions", /id="sectionDescription"/.test(html) && /const descriptions=\{licenses:/.test(app)],
+  ["website monitor minimum interval matches database constraint", !/option value="1">Every hour/.test(html) && /check_interval_hours:Math\.max\(6,Number\(f\.get\("check_interval_hours"\)\)\)/.test(app)],
   ["public tutorials and rules", /hub-learning/.test(html) && /hub-rules/.test(html)],
   ["public theme selector with five themes", /id="publicThemePicker"/.test(html) && (html.match(/<option value="(?:violet|gold|ocean|emerald|pearl)">/g) || []).length >= 5],
   ["learning resource search", /id="hubSearch"/.test(html) && /initPublicHubSearch/.test(app)],
