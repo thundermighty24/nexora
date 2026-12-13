@@ -20,13 +20,20 @@ function applyTheme(theme){
 let savedTheme="violet";try{savedTheme=localStorage.getItem(THEME_KEY)||localStorage.getItem("nexora-theme-v1")||"violet"}catch{}
 applyTheme(savedTheme);
 document.addEventListener("change",e=>{if(e.target?.id==="themePicker")applyTheme(e.target.value)});
+document.addEventListener("click",e=>{
+ const buy=e.target.closest("[data-public-buy]");if(!buy)return;
+ const email=document.getElementById("email");if(email)email.focus();
+ const notice=document.getElementById("authMsg");if(notice){notice.textContent="Create an account or sign in to request a TEST purchase. No payment is collected.";notice.classList.remove("hidden","error")}
+ document.getElementById("authTitle")?.scrollIntoView({behavior:"smooth",block:"center"});
+});
+
 document.addEventListener("input",e=>{if(e.target?.id==="themePicker")applyTheme(e.target.value)});
 
 
 async function loadPublicStorefront(){
  const host=document.getElementById("publicStoreProducts");if(!host)return;
  host.innerHTML='<div class="notice">Loading published products…</div>';
- const {data,error}=await db.from("digital_products").select("id,title,description,price,currency_code,created_at,organization_id").eq("published",true).order("created_at",{ascending:false}).limit(48);
+ const {data,error}=await db.rpc("get_public_store_products");
  if(error){host.innerHTML='<div class="notice">The public catalogue is temporarily unavailable.</div>';return}
  if(!data?.length){host.innerHTML='<div class="notice">No products have been published yet. Please check back soon.</div>';return}
  host.innerHTML=data.map(p=>{
