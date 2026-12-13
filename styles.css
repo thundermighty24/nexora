@@ -126,3 +126,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:900px){.wrap{width:min(100% - 36px,1360px)!important}.account-card{padding:19px!important}.account-edit{max-width:100%!important}}
 @media(max-width:600px){.wrap{width:calc(100% - 28px)!important}.brand-caption{display:inline-block!important;font-size:8px!important;letter-spacing:1.35px!important;margin-left:9px;padding-left:9px}.account-card{display:block!important;padding:17px!important}.account-heading{align-items:flex-start!important}.account-heading h2{font-size:22px!important}.account-heading>.pill{font-size:10px!important;padding:6px 9px!important}.account-marketplace{gap:8px}.account-role-note{margin-top:0;font-size:11px}.account-edit{gap:9px!important;margin-top:16px!important}.hero h1{font-size:clamp(31px,8vw,38px)!important;letter-spacing:-1.45px!important}.hero .muted{font-size:14px!important}.top-actions{gap:7px!important}.theme-control{min-width:0}.theme-control select{min-width:0!important;font-size:12px!important}.item{align-items:flex-start!important;flex-direction:column!important}.item>div:last-child{width:100%;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.grid>.card:hover{transform:none}}
+
+
+/* NEXORA dual-role marketplace and owner review */
+.marketplace-switch{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px;padding:5px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);width:max-content;max-width:100%}
+.marketplace-switch button{border:1px solid transparent;border-radius:9px;padding:10px 16px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
+.marketplace-switch button.active{background:linear-gradient(110deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 20%,transparent)}
+.seller-application,.owner-review{display:grid;gap:12px;padding:17px;margin:12px 0 20px;border:1px solid var(--line);border-radius:15px;background:var(--panel2)}
+.seller-application>div:first-child{display:grid;gap:5px}
+.seller-application .field{max-width:520px}
+.owner-review{margin-top:24px;background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.owner-review h2{margin-top:4px}
+.owner-review .items{margin-top:4px}
+@media(max-width:600px){.marketplace-switch{width:100%}.marketplace-switch button{flex:1;padding:10px 8px;font-size:12px}.seller-application{padding:13px}}
