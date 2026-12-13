@@ -117,16 +117,6 @@ function renderSellerPurchasePanel(){
       if(error){rejectApplication.disabled=false;msg("appMsg",error.message,true);return}
       msg("appMsg","Seller application rejected.");await loadRecords();return;
     }
-    const applicationForm=event.target.closest("#sellerApplicationForm");
-    if(applicationForm){
-      event.preventDefault();
-      const storeName=applicationForm.querySelector('[name="store_name"]').value.trim();
-      if(storeName.length<2){msg("appMsg","Enter a store name with at least 2 characters.",true);return}
-      const {error}=await db.from("seller_applications").insert({user_id:user.id,requested_store_name:storeName});
-      if(error){msg("appMsg",error.message,true);return}
-      msg("appMsg","Seller application submitted. Your buyer account remains active while the owner reviews it.");
-      await loadRecords();return;
-    }
     const refresh = event.target.closest("#refreshPurchaseRequests");
     if(refresh){ refresh.disabled=true; try{ await loadRecords(); }catch(error){ msg("appMsg",error.message||"Could not refresh marketplace records.",true); } finally{ refresh.disabled=false; } return; }
     const buyerDownload = event.target.closest("[data-buyer-download]");
@@ -167,6 +157,18 @@ function renderSellerPurchasePanel(){
     if(!data?.length){ action.disabled=false; msg("appMsg","No request was updated. Refresh and check its current status.",true); return; }
     msg("appMsg",approve?"Payment approved. The buyer can now download the product.":"Purchase request rejected.");
     try{ await loadRecords(); }catch(error){ msg("appMsg",error.message||"Updated, but the list could not refresh.",true); }
+  };
+  panel.onsubmit = async event => {
+    if(event.target.id!=="sellerApplicationForm") return;
+    event.preventDefault();
+    const storeName=event.target.querySelector('[name="store_name"]').value.trim();
+    const submitButton=event.target.querySelector('button[type="submit"]');
+    if(storeName.length<2){msg("appMsg","Enter a store name with at least 2 characters.",true);return}
+    submitButton.disabled=true;
+    const {error}=await db.from("seller_applications").insert({user_id:user.id,requested_store_name:storeName});
+    if(error){submitButton.disabled=false;msg("appMsg",error.message,true);return}
+    msg("appMsg","Seller application submitted. Your buyer account remains active while the owner reviews it.");
+    await loadRecords();
   };
   const applicationList=$("sellerApplicationList");
   if(applicationList){
