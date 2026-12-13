@@ -254,3 +254,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .service-access-mode .auth-top{max-width:560px}
 .service-access-mode #publicStorefront{display:none!important}
 @media(max-width:600px){#authCard.service-auth-card{width:100%!important;margin:8px auto 30px!important;padding:23px!important}.auth-top{padding:12px 0 17px!important}.auth-benefit{align-items:flex-start;line-height:1.5}}
+
+/* Public learning hub is the default entry; reveal sign-in only after a service is chosen. */
+.auth-top.hidden,#authCard.hidden{display:none!important}
+.auth-security-note{display:flex;align-items:center;gap:9px;padding:9px 12px!important;margin-top:15px!important;font-size:11px!important;line-height:1.45!important;border-style:solid!important;opacity:.82}
+#publicStorefront.hidden{display:none!important}
