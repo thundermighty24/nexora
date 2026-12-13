@@ -189,3 +189,46 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .hub-accept{display:flex;align-items:flex-start;gap:9px;margin:12px 0;color:var(--ink);font-size:13px;line-height:1.5}.hub-accept input{width:auto;margin-top:2px}
 @media(max-width:800px){.hub-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.hub-hero{padding:28px 20px}.hub-hero h1{font-size:39px}.hub-hero p{font-size:15px}.hub-service-grid,.hub-learning-grid,.hub-rules-grid,.hub-guide-list{grid-template-columns:1fr}.hub-help{align-items:flex-start;flex-direction:column}.hub-help .hub-link{width:100%}.hub-brand-top .top{padding-bottom:15px!important}}
+
+/* NEXORA Elite Help Centre v2 */
+.hub-top-actions{display:flex;align-items:center;gap:10px}
+.hub-brand-top .top{padding:8px 0 22px!important}
+.hub-brand-top .brand-caption{display:inline-block!important}
+.hub-hero{position:relative;overflow:hidden;padding:52px 42px 35px!important;background:radial-gradient(ellipse at 88% 0%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 46%),linear-gradient(125deg,color-mix(in srgb,var(--panel) 96%,var(--accent) 4%),var(--panel2))!important}
+.hub-hero:after{content:"N.";position:absolute;right:5%;top:0;font:800 clamp(150px,22vw,280px)/1 Manrope,sans-serif;color:color-mix(in srgb,var(--accent) 7%,transparent);pointer-events:none}
+.hub-hero>*{position:relative;z-index:1}
+.hub-hero h1{max-width:800px;line-height:1.04!important}
+.hub-search{display:flex;align-items:center;gap:12px;max-width:650px;margin-top:27px;padding:6px 12px 6px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 62%,var(--panel));box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.hub-search>span{font-size:24px;color:var(--accent2)}
+.hub-search input{border:0!important;background:transparent!important;box-shadow:none!important;padding:12px 2px!important;min-width:0}
+.hub-search kbd{border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--muted);font-size:11px}
+.hub-section{margin-top:38px!important}
+.hub-service-grid{gap:16px!important}
+.hub-service{position:relative;min-height:230px!important;padding:22px!important;transition:transform .2s,border-color .2s,box-shadow .2s}
+.hub-service:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 58%,var(--line));box-shadow:0 20px 44px color-mix(in srgb,var(--accent) 13%,transparent)}
+.hub-service h3{font-size:17px;letter-spacing:-.35px}
+.hub-service p{font-size:13px;line-height:1.7}
+.hub-service button{min-height:43px}
+.hub-learning-grid{align-items:stretch;gap:16px!important}
+.hub-resource-card{display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:14px;align-content:start;padding:23px!important}
+.hub-resource-icon{grid-row:1/3;width:52px;height:52px;display:grid;place-items:center;border-radius:15px;background:color-mix(in srgb,var(--accent) 16%,var(--panel2));color:var(--accent2);font-size:25px;font-weight:800}
+.hub-resource-copy .eyebrow{font-size:9px;letter-spacing:1.8px}
+.hub-resource-copy h3{margin:5px 0 5px!important;font-size:19px}
+.hub-resource-copy p{margin:0 0 12px!important}
+.hub-resource-card ul{grid-column:1/-1;columns:2;column-gap:28px;padding-top:12px;border-top:1px solid var(--line)}
+.hub-resource-card li{break-inside:avoid;padding:3px 0}
+.hub-video-placeholder{grid-column:1/-1;min-height:165px!important;position:relative;background:linear-gradient(135deg,var(--panel2),color-mix(in srgb,var(--accent) 10%,var(--panel2)))!important}
+.hub-coming{position:absolute;right:12px;top:12px;border:1px solid var(--line);border-radius:30px;padding:5px 9px;font-size:9px;letter-spacing:1px;color:var(--muted)}
+.hub-guide-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:28px 0 13px}
+.hub-guide-heading h3{font-size:22px;margin:6px 0 0}
+.hub-guide-count{border:1px solid var(--line);border-radius:30px;padding:6px 11px;color:var(--muted);font-size:11px}
+.hub-guide-list{gap:14px!important}
+.hub-guide-list article{position:relative;padding:21px 22px 21px 25px!important;transition:border-color .18s,transform .18s}
+.hub-guide-list article:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:5px;background:linear-gradient(var(--accent),var(--accent2))}
+.hub-guide-list article:hover{border-color:color-mix(in srgb,var(--accent) 48%,var(--line));transform:translateY(-2px)}
+.hub-rules-section{padding:26px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--panel) 54%,transparent)}
+.hub-rules-section .hub-panel{box-shadow:none}
+.hub-help{padding:27px!important;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 13%,var(--panel)),var(--panel))!important}
+.hub-search-hidden{display:none!important}
+@media(max-width:800px){.hub-resource-card ul{columns:1}}
+@media(max-width:600px){.hub-top-actions{width:100%;justify-content:space-between}.hub-top-actions .theme-control{flex:1;max-width:230px}.hub-hero{padding:33px 21px 25px!important}.hub-hero:after{right:-2%;top:20px;font-size:150px}.hub-search kbd{display:none}.hub-resource-card{grid-template-columns:42px minmax(0,1fr);padding:17px!important}.hub-resource-icon{width:42px;height:42px}.hub-guide-heading h3{font-size:19px}.hub-rules-section{padding:17px}.hub-service{min-height:210px!important;padding:17px!important}}
